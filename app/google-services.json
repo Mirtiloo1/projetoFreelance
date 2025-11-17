@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "33423189406",
+    "project_id": "projetofreelance-31154",
+    "storage_bucket": "projetofreelance-31154.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:33423189406:android:1ddabe52ef1817447f228f",
+        "android_client_info": {
+          "package_name": "com.example.projetofreelance"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBr_F3LRZI58KSHBov5J1mlOIkBAk_yuE0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Cor preta semi-transparente (ajuste o valor de AA para mais ou menos transparência) -->
+    <solid android:color="#80000000"/> <!-- 50% transparente (#80 = 128 em decimal) -->
+
+    <!-- Bordas mais arredondadas -->
+    <corners android:radius="40dp"/>
+
+    <!-- Tamanho explícito (largura e altura) -->
+    <size
+        android:width="380dp"
+        android:height="200dp"/>
+</shape>
