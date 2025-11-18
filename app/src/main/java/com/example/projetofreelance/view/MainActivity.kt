@@ -25,13 +25,11 @@ class MainActivity : AppCompatActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        // 1. Botão de Login
         binding.btnLogin.setOnClickListener {
             val intent = Intent(this, LoginActivity::class.java)
             startActivity(intent)
         }
 
-        // 2. Botão de Cadastro
         binding.btnCadastro.setOnClickListener {
             val intent = Intent(this, CadastrarActivity::class.java)
             startActivity(intent)

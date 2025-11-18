@@ -4,6 +4,7 @@ import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.example.projetofreelance.databinding.ActivityProjetoDetalheBinding
 import com.example.projetofreelance.model.Projeto
@@ -41,11 +42,9 @@ class ProjetoDetalheActivity : AppCompatActivity() {
         }
 
         preencherDados(projeto!!)
-        buscarDadosUsuarioLogado() // Esta função agora também chama 'atualizarUI()'
+        buscarDadosUsuarioLogado()
 
-        // Configura os cliques dos botões
         binding.btnDetalheAcao.setOnClickListener {
-            // O clique deste botão agora depende do seu texto
             when(binding.btnDetalheAcao.text) {
                 "Candidatar-se ao Projeto" -> candidatarAoProjeto()
                 "Enviar Avaliação" -> enviarAvaliacao()
@@ -55,6 +54,10 @@ class ProjetoDetalheActivity : AppCompatActivity() {
         binding.btnConcluirProjeto.setOnClickListener {
             concluirProjeto()
         }
+
+        binding.btnExcluirProjeto.setOnClickListener {
+            confirmarExclusao()
+        }
     }
 
     private fun getProjetoIdDoIntent(): String? {
@@ -62,7 +65,6 @@ class ProjetoDetalheActivity : AppCompatActivity() {
     }
 
     private fun getProjetoDoIntent(): Projeto? {
-        // ... (código igual, getSerializableExtra)
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             intent.getSerializableExtra("PROJETO_EXTRA", Projeto::class.java)
         } else {
@@ -74,7 +76,7 @@ class ProjetoDetalheActivity : AppCompatActivity() {
     private fun buscarDadosUsuarioLogado() {
         idUsuarioLogado = auth.currentUser?.uid
         if (idUsuarioLogado == null) {
-            atualizarUI() // Atualiza a UI mesmo se não houver usuário
+            atualizarUI()
             return
         }
 
@@ -82,10 +84,10 @@ class ProjetoDetalheActivity : AppCompatActivity() {
             .get()
             .addOnSuccessListener { document ->
                 nomeUsuarioLogado = document.getString("nomeUsuario")
-                atualizarUI() // Atualiza a UI DEPOIS de pegar os dados
+                atualizarUI()
             }
             .addOnFailureListener {
-                atualizarUI() // Atualiza a UI mesmo se falhar
+                atualizarUI()
             }
     }
 
@@ -96,80 +98,66 @@ class ProjetoDetalheActivity : AppCompatActivity() {
         binding.chipDetalheStatus.text = projeto.status
         binding.tvDetalheDescricao.text = projeto.descricao
 
-        // Preenche os dados da avaliação se já existirem
         if (projeto.avaliacaoNota != null) {
-            mostrarBlocoAvaliacao(false) // Mostra o bloco, mas desabilitado
+            mostrarBlocoAvaliacao(false)
             binding.ratingBarAvaliacao.rating = projeto.avaliacaoNota
             binding.edtComentarioAvaliacao.setText(projeto.avaliacaoComentario)
         }
     }
 
-    // ATUALIZADA - Lógica de visibilidade
     private fun atualizarUI() {
         if (projeto == null) return
 
-        // Por padrão, esconde tudo
         binding.btnDetalheAcao.visibility = View.GONE
         binding.btnConcluirProjeto.visibility = View.GONE
+        binding.btnExcluirProjeto.visibility = View.GONE
         esconderBlocoAvaliacao()
 
-        // --- LÓGICA RN03 ---
-
-        // Caso 1: Usuário logado é o CLIENTE (dono do projeto)
         if (idUsuarioLogado == projeto!!.clienteId) {
 
+            binding.btnExcluirProjeto.visibility = View.VISIBLE
+
             if (projeto!!.status == "Em andamento") {
-                // Cliente pode concluir o projeto
                 binding.btnConcluirProjeto.visibility = View.VISIBLE
 
             } else if (projeto!!.status == "Concluído") {
                 if (projeto!!.avaliacaoNota == null) {
-                    // Cliente pode avaliar (projeto concluído, sem avaliação)
-                    mostrarBlocoAvaliacao(true) // Mostra e habilita
+                    mostrarBlocoAvaliacao(true)
                     binding.btnDetalheAcao.text = "Enviar Avaliação"
                     binding.btnDetalheAcao.visibility = View.VISIBLE
                 } else {
-                    // Cliente já avaliou (mostra a avaliação, mas desabilitado)
                     mostrarBlocoAvaliacao(false)
                 }
             }
 
-            // Caso 2: Usuário logado é FREELANCER (e não é o dono)
         } else if (idUsuarioLogado != null) {
 
             if (projeto!!.status == "Proposta enviada") {
-                // Freelancer pode se candidatar
                 binding.btnDetalheAcao.text = "Candidatar-se ao Projeto"
                 binding.btnDetalheAcao.visibility = View.VISIBLE
 
             } else if (projeto!!.status == "Em andamento" && projeto!!.freelancerId == idUsuarioLogado) {
-                // É o freelancer deste projeto
                 binding.btnDetalheAcao.text = "Você está neste projeto"
                 binding.btnDetalheAcao.visibility = View.VISIBLE
                 binding.btnDetalheAcao.isEnabled = false
 
             } else if (projeto!!.status == "Em andamento") {
-                // Projeto já pego por outro freelancer
                 binding.btnDetalheAcao.text = "Projeto em Andamento"
                 binding.btnDetalheAcao.visibility = View.VISIBLE
                 binding.btnDetalheAcao.isEnabled = false
             }
         }
 
-        // Caso 3: Usuário não logado ou projeto concluído/avaliado
         if (projeto!!.status == "Concluído" && projeto!!.avaliacaoNota != null) {
             mostrarBlocoAvaliacao(false)
         }
     }
-
-    // --- Funções Auxiliares de UI ---
 
     private fun mostrarBlocoAvaliacao(habilitado: Boolean) {
         binding.dividerAvaliacao.visibility = View.VISIBLE
         binding.tvTituloAvaliacao.visibility = View.VISIBLE
         binding.ratingBarAvaliacao.visibility = View.VISIBLE
         binding.layoutComentarioAvaliacao.visibility = View.VISIBLE
-
         binding.ratingBarAvaliacao.isEnabled = habilitado
         binding.edtComentarioAvaliacao.isEnabled = habilitado
     }
@@ -180,8 +168,6 @@ class ProjetoDetalheActivity : AppCompatActivity() {
         binding.ratingBarAvaliacao.visibility = View.GONE
         binding.layoutComentarioAvaliacao.visibility = View.GONE
     }
-
-    // --- Funções de Ação do Firestore ---
 
     private fun candidatarAoProjeto() {
         if (projetoId == null || idUsuarioLogado == null || nomeUsuarioLogado == null) return
@@ -196,8 +182,12 @@ class ProjetoDetalheActivity : AppCompatActivity() {
             .update(atualizacao)
             .addOnSuccessListener {
                 Toast.makeText(this, "Você aceitou o projeto!", Toast.LENGTH_SHORT).show()
-                // Atualiza o objeto local e a UI
-                projeto = projeto?.copy(status = "Em andamento", freelancerId = idUsuarioLogado, freelancerNome = nomeUsuarioLogado)
+                projeto = projeto?.copy(
+                    status = "Em andamento",
+                    freelancerId = idUsuarioLogado,
+                    freelancerNome = nomeUsuarioLogado
+                )
+                preencherDados(projeto!!)
                 atualizarUI()
             }
             .addOnFailureListener { e ->
@@ -205,23 +195,22 @@ class ProjetoDetalheActivity : AppCompatActivity() {
             }
     }
 
-    // --- NOVA FUNÇÃO ---
     private fun concluirProjeto() {
         val atualizacao = hashMapOf<String, Any>("status" to "Concluído")
 
         db.collection("projetos").document(projetoId!!)
             .update(atualizacao)
             .addOnSuccessListener {
-                Toast.makeText(this, "Projeto marcado como concluído!", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Projeto concluído! Agora você pode avaliar.", Toast.LENGTH_SHORT).show()
                 projeto = projeto?.copy(status = "Concluído")
-                atualizarUI() // A UI agora mostrará a opção de avaliar
+                preencherDados(projeto!!)
+                atualizarUI()
             }
             .addOnFailureListener { e ->
                 Toast.makeText(this, "Erro ao concluir: ${e.message}", Toast.LENGTH_SHORT).show()
             }
     }
 
-    // --- NOVA FUNÇÃO ---
     private fun enviarAvaliacao() {
         val nota = binding.ratingBarAvaliacao.rating
         val comentario = binding.edtComentarioAvaliacao.text.toString().trim()
@@ -241,10 +230,36 @@ class ProjetoDetalheActivity : AppCompatActivity() {
             .addOnSuccessListener {
                 Toast.makeText(this, "Avaliação enviada!", Toast.LENGTH_SHORT).show()
                 projeto = projeto?.copy(avaliacaoNota = nota, avaliacaoComentario = comentario)
-                atualizarUI() // A UI agora mostrará a avaliação (desabilitada)
+                preencherDados(projeto!!)
+                atualizarUI()
             }
             .addOnFailureListener { e ->
                 Toast.makeText(this, "Erro ao avaliar: ${e.message}", Toast.LENGTH_SHORT).show()
+            }
+    }
+
+    private fun confirmarExclusao() {
+        AlertDialog.Builder(this)
+            .setTitle("Excluir Projeto")
+            .setMessage("Tem certeza que deseja excluir este projeto? Esta ação não pode ser desfeita.")
+            .setPositiveButton("Excluir") { dialog, _ ->
+                excluirProjeto()
+            }
+            .setNegativeButton("Cancelar", null)
+            .show()
+    }
+
+    private fun excluirProjeto() {
+        if (projetoId == null) return
+
+        db.collection("projetos").document(projetoId!!)
+            .delete()
+            .addOnSuccessListener {
+                Toast.makeText(this, "Projeto excluído com sucesso.", Toast.LENGTH_SHORT).show()
+                finish()
+            }
+            .addOnFailureListener { e ->
+                Toast.makeText(this, "Erro ao excluir: ${e.message}", Toast.LENGTH_SHORT).show()
             }
     }
 }

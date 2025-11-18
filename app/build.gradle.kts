@@ -54,7 +54,6 @@ dependencies {
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.auth)
     implementation(libs.firebase.firestore)
-    implementation(libs.firebase.ui.firestore)
 
     // --- Room (Banco de Dados Local) ---
     implementation(libs.room.runtime)

@@ -5,12 +5,14 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true"
+    android:fitsSystemWindows="true"
     tools:context=".view.ProjetoDetalheActivity">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="16dp">
+        android:padding="16dp"
+        android:paddingTop="24dp">
 
         <TextView
             android:id="@+id/tv_detalhe_titulo"
@@ -80,7 +82,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="Aqui vai a descrição completa do projeto, explicando todos os detalhes, requisitos, prazos e o que mais o cliente escreveu na tela de criação..."
+            android:text="Aqui vai a descrição completa do projeto..."
             android:textSize="16sp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
@@ -102,7 +104,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="Avalie o Freelancer"
+            android:text="Avaliação"
             android:textSize="18sp"
             android:textStyle="bold"
             android:visibility="gone"
@@ -115,7 +117,8 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:numStars="5"
-            android:stepSize="1.0"
+            android:stepSize="0.5"
+            android:rating="0"
             android:visibility="gone"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/tv_titulo_avaliacao" />
@@ -149,6 +152,7 @@
             android:layout_marginTop="32dp"
             android:text="Carregando..."
             android:textSize="18sp"
+            android:visibility="gone"
             app:cornerRadius="12dp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
@@ -160,13 +164,27 @@
             android:layout_width="0dp"
             android:layout_height="60dp"
             android:layout_marginTop="8dp"
-            android:text="Marcar Projeto como Concluído"
+            android:text="Aceitar Entrega e Concluir"
             android:textSize="16sp"
             android:visibility="gone"
             app:cornerRadius="12dp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/btn_detalhe_acao" />
+
+        <Button
+            android:id="@+id/btn_excluir_projeto"
+            style="@style/Widget.MaterialComponents.Button.TextButton"
+            android:layout_width="0dp"
+            android:layout_height="50dp"
+            android:layout_marginTop="16dp"
+            android:text="Excluir Projeto"
+            android:textColor="@android:color/holo_red_dark"
+            android:textSize="14sp"
+            android:visibility="gone"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/btn_concluir_projeto" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </ScrollView>

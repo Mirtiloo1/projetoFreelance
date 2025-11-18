@@ -105,7 +105,6 @@ class PerfilFragment : Fragment() {
                 Toast.makeText(context, "Erro ao atualizar: ${e.message}", Toast.LENGTH_SHORT).show()
             }
     }
-
     private fun fazerLogout() {
         auth.signOut()
 

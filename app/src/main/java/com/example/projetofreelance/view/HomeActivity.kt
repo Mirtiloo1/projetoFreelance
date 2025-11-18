@@ -13,12 +13,10 @@ class HomeActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityHomeBinding
 
-    // 1. Crie instâncias ÚNICAS dos seus fragmentos
-    private val feedFragment = FeedFragment()
-    private val meusProjetosFragment = MeusProjetosFragment()
-    private val perfilFragment = PerfilFragment()
+    private var feedFragment: Fragment = FeedFragment()
+    private var meusProjetosFragment: Fragment = MeusProjetosFragment()
+    private var perfilFragment: Fragment = PerfilFragment()
 
-    // 2. Mantenha o controle de qual fragmento está ativo
     private var activeFragment: Fragment = feedFragment
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -26,35 +24,51 @@ class HomeActivity : AppCompatActivity() {
         binding = ActivityHomeBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        // 3. (MUDANÇA CRÍTICA)
-        // Adicione todos os fragmentos de uma vez, esconda os inativos
-        // e mostre o 'feedFragment' como padrão.
         if (savedInstanceState == null) {
             supportFragmentManager.beginTransaction().apply {
-                add(R.id.fragment_container, perfilFragment, "3").hide(perfilFragment)
-                add(R.id.fragment_container, meusProjetosFragment, "2").hide(meusProjetosFragment)
-                // Adiciona e mostra o feed por último
-                add(R.id.fragment_container, feedFragment, "1")
+                add(R.id.fragment_container, feedFragment, "FEED")
+                add(R.id.fragment_container, meusProjetosFragment, "MEUS_PROJETOS")
+                add(R.id.fragment_container, perfilFragment, "PERFIL")
+
+                hide(meusProjetosFragment)
+                hide(perfilFragment)
             }.commit()
             activeFragment = feedFragment
+        } else {
+            supportFragmentManager.findFragmentByTag("FEED")?.let {
+                feedFragment = it as FeedFragment
+            }
+            supportFragmentManager.findFragmentByTag("MEUS_PROJETOS")?.let {
+                meusProjetosFragment = it as MeusProjetosFragment
+            }
+            supportFragmentManager.findFragmentByTag("PERFIL")?.let {
+                perfilFragment = it as PerfilFragment
+            }
         }
 
-        // 4. (MUDANÇA CRÍTICA)
-        // Mude a lógica do listener para 'show' e 'hide'
         binding.bottomNavigation.setOnItemSelectedListener { item ->
             when (item.itemId) {
                 R.id.nav_feed -> {
-                    supportFragmentManager.beginTransaction().hide(activeFragment).show(feedFragment).commit()
+                    supportFragmentManager.beginTransaction()
+                        .hide(activeFragment)
+                        .show(feedFragment)
+                        .commitNow()
                     activeFragment = feedFragment
                     true
                 }
                 R.id.nav_meus_projetos -> {
-                    supportFragmentManager.beginTransaction().hide(activeFragment).show(meusProjetosFragment).commit()
+                    supportFragmentManager.beginTransaction()
+                        .hide(activeFragment)
+                        .show(meusProjetosFragment)
+                        .commitNow()
                     activeFragment = meusProjetosFragment
                     true
                 }
                 R.id.nav_perfil -> {
-                    supportFragmentManager.beginTransaction().hide(activeFragment).show(perfilFragment).commit()
+                    supportFragmentManager.beginTransaction()
+                        .hide(activeFragment)
+                        .show(perfilFragment)
+                        .commitNow()
                     activeFragment = perfilFragment
                     true
                 }
